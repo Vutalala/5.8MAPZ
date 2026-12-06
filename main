@@ -1,0 +1,125 @@
+
+#include <iostream>
+#include <vector>
+#include <map>
+#include <set>
+using namespace std;
+
+struct TreeNode {
+    int val;
+    TreeNode* left;
+    TreeNode* right;
+
+    TreeNode(int x) {
+        val = x;
+        left = nullptr;
+        right = nullptr;
+    }
+};
+
+class Solution {
+private:
+    // column -> row -> sorted values
+    map<int, map<int, multiset<int>>> nodes;
+
+    void dfs(TreeNode* root, int row, int col) {
+        if (root == nullptr) {
+            return;
+        }
+
+        nodes[col][row].insert(root->val);
+
+        dfs(root->left, row + 1, col - 1);
+        dfs(root->right, row + 1, col + 1);
+    }
+
+public:
+    vector<vector<int>> verticalTraversal(TreeNode* root) {
+        nodes.clear();
+
+        dfs(root, 0, 0);
+
+        vector<vector<int>> result;
+
+        // Обхід стовпців зліва направо
+        for (auto& column : nodes) {
+            vector<int> currentColumn;
+
+            // Обхід рядків зверху вниз
+            for (auto& row : column.second) {
+                // Значення в одній позиції вже відсортовані
+                for (int value : row.second) {
+                    currentColumn.push_back(value);
+                }
+            }
+
+            result.push_back(currentColumn);
+        }
+
+        return result;
+    }
+};
+
+void printResult(vector<vector<int>> result) {
+    cout << "[";
+
+    for (int i = 0; i < result.size(); i++) {
+        cout << "[";
+
+        for (int j = 0; j < result[i].size(); j++) {
+            cout << result[i][j];
+
+            if (j + 1 < result[i].size()) {
+                cout << ",";
+            }
+        }
+
+        cout << "]";
+
+        if (i + 1 < result.size()) {
+            cout << ",";
+        }
+    }
+
+    cout << "]" << endl;
+}
+
+int main() {
+    Solution solution;
+
+    // Приклад 1: [3,9,20,null,null,15,7]
+    TreeNode* root1 = new TreeNode(3);
+    root1->left = new TreeNode(9);
+    root1->right = new TreeNode(20);
+    root1->right->left = new TreeNode(15);
+    root1->right->right = new TreeNode(7);
+
+    cout << "Example 1: ";
+    printResult(solution.verticalTraversal(root1));
+
+    // Приклад 2: [1,2,3,4,5,6,7]
+    TreeNode* root2 = new TreeNode(1);
+    root2->left = new TreeNode(2);
+    root2->right = new TreeNode(3);
+    root2->left->left = new TreeNode(4);
+    root2->left->right = new TreeNode(5);
+    root2->right->left = new TreeNode(6);
+    root2->right->right = new TreeNode(7);
+
+    cout << "Example 2: ";
+    printResult(solution.verticalTraversal(root2));
+
+    // Приклад 3: [1,2,3,4,6,5,7]
+    TreeNode* root3 = new TreeNode(1);
+    root3->left = new TreeNode(2);
+    root3->right = new TreeNode(3);
+    root3->left->left = new TreeNode(4);
+    root3->left->right = new TreeNode(6);
+    root3->right->left = new TreeNode(5);
+    root3->right->right = new TreeNode(7);
+
+    cout << "Example 3: ";
+    printResult(solution.verticalTraversal(root3));
+
+    return 0;
+}
